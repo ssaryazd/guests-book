@@ -1,0 +1,12 @@
+{
+  "name": "grand-lake-pine-cottage-guestbook",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node render-pdf.mjs && echo '✓ guestbook.pdf updated'",
+    "preview": "open guestbook.html"
+  },
+  "devDependencies": {
+    "puppeteer": "^24.9.0"
+  }
+}
