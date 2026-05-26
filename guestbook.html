@@ -1,0 +1,1025 @@
+<!--
+╔══════════════════════════════════════════════════════════════════╗
+║  GRAND LAKE PINE COTTAGE — GUEST BOOK                           ║
+║  Edit guide: open this file in VS Code, preview in Chrome       ║
+║                                                                  ║
+║  QUICK FIND (Cmd+F for the tag, then edit the text beside it)  ║
+║  → EDIT:wifi         WiFi network name and password             ║
+║  → EDIT:times        Check-in and check-out times               ║
+║  → EDIT:host         Your phone number                          ║
+║  → EDIT:septic       Septic system note (or remove if not used) ║
+║  → EDIT:safety       Hospital name + distance                   ║
+║  → EDIT:restaurants  All restaurant entries                     ║
+║  → EDIT:activities   Things to do + nearby towns                ║
+║  → EDIT:goodtoknow   Trash day, grocery store, smoking rules    ║
+║  → EDIT:pets         Pet policy                                 ║
+║  → EDIT:checkout     Key return instructions                    ║
+║                                                                  ║
+║  To export PDF: run  npm run build  in this folder             ║
+╚══════════════════════════════════════════════════════════════════╝
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grand Lake Pine Cottage — Guest Book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green:   #2D4A3E;
+    --green-light: #3D6454;
+    --sand:    #C8A96E;
+    --sand-light: #E8D5B0;
+    --bg:      #F8F6F1;
+    --bg-alt:  #EDEAE4;
+    --text:    #1A1A1A;
+    --text-muted: #6B6B6B;
+    --rule:    #D4CFC7;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    font-size: 10.5pt;
+    color: var(--text);
+    background: white;
+    line-height: 1.65;
+  }
+
+  /* ── PAGE LAYOUT ─────────────────────────────────────── */
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    padding: 18mm 20mm;
+    position: relative;
+    background: white;
+    page-break-after: always;
+  }
+
+  .page--cover {
+    background: var(--green);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .page--section-break {
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: 20mm;
+  }
+
+  /* ── COVER ───────────────────────────────────────────── */
+  .cover-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    gap: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cover-corner {
+    position: absolute;
+    width: 60mm;
+    height: 60mm;
+    opacity: 0.08;
+  }
+  .cover-corner--tl { top: 0; left: 0; }
+  .cover-corner--br { bottom: 0; right: 0; transform: rotate(180deg); }
+
+  .cover-icon {
+    margin-bottom: 10mm;
+  }
+
+  .cover-eyebrow {
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    font-size: 7.5pt;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--sand);
+    margin-bottom: 4mm;
+    text-align: center;
+  }
+
+  .cover-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 36pt;
+    font-weight: 700;
+    color: white;
+    text-align: center;
+    line-height: 1.1;
+    margin-bottom: 6mm;
+  }
+
+  .cover-divider {
+    width: 30mm;
+    height: 1px;
+    background: var(--sand);
+    margin: 0 auto 6mm;
+  }
+
+  .cover-sub {
+    font-family: 'Inter', sans-serif;
+    font-weight: 300;
+    font-size: 9.5pt;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.55);
+    text-align: center;
+  }
+
+  /* ── HEADER (inner pages) ─────────────────────────────── */
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 5mm;
+    border-bottom: 0.5pt solid var(--rule);
+    margin-bottom: 8mm;
+  }
+
+  .page-header__section {
+    font-size: 7pt;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .page-header__brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 8pt;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--green);
+  }
+
+  /* ── PAGE FOOTER ─────────────────────────────────────── */
+  .page-footer {
+    position: absolute;
+    bottom: 12mm;
+    left: 20mm;
+    right: 20mm;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6mm;
+  }
+
+  .page-footer__line {
+    flex: 1;
+    height: 0.5pt;
+    background: var(--rule);
+  }
+
+  .page-footer__num {
+    font-size: 7.5pt;
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+
+  /* ── TYPOGRAPHY ──────────────────────────────────────── */
+  h1.page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 24pt;
+    font-weight: 600;
+    color: var(--green);
+    line-height: 1.15;
+    margin-bottom: 5mm;
+  }
+
+  .page-intro {
+    font-size: 10pt;
+    color: var(--text-muted);
+    margin-bottom: 8mm;
+    font-weight: 300;
+  }
+
+  h2.sub-heading {
+    font-family: 'Inter', sans-serif;
+    font-size: 6.5pt;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 1.5mm;
+  }
+
+  p {
+    font-size: 10pt;
+    color: #333;
+    margin-bottom: 4mm;
+    font-weight: 300;
+  }
+
+  /* ── ESSENTIALS TABLE ────────────────────────────────── */
+  .essentials-grid {
+    margin: 6mm 0 8mm;
+    border: 0.5pt solid var(--rule);
+    border-radius: 2mm;
+    overflow: hidden;
+  }
+
+  .essentials-row {
+    display: flex;
+    align-items: center;
+    border-bottom: 0.5pt solid var(--rule);
+  }
+
+  .essentials-row:last-child { border-bottom: none; }
+
+  .essentials-label {
+    width: 42mm;
+    padding: 3.5mm 5mm;
+    font-size: 7.5pt;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--green);
+    background: var(--bg);
+    border-right: 0.5pt solid var(--rule);
+    flex-shrink: 0;
+  }
+
+  .essentials-value {
+    padding: 3.5mm 5mm;
+    font-size: 10pt;
+    color: var(--text);
+    font-weight: 400;
+  }
+
+  .essentials-value strong {
+    font-weight: 600;
+  }
+
+  .callout {
+    background: var(--bg);
+    border-left: 2.5pt solid var(--sand);
+    padding: 4mm 5mm;
+    border-radius: 0 1.5mm 1.5mm 0;
+    margin-top: 6mm;
+  }
+
+  .callout p {
+    margin: 0;
+    font-size: 9.5pt;
+    color: var(--text-muted);
+  }
+
+  /* ── ITEM LIST ───────────────────────────────────────── */
+  .item-list {
+    margin-top: 2mm;
+  }
+
+  .item {
+    padding: 5mm 0;
+    border-bottom: 0.5pt solid var(--rule);
+  }
+
+  .item:last-child { border-bottom: none; }
+
+  .item__label {
+    font-size: 6.5pt;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 1.5mm;
+  }
+
+  .item__body {
+    font-size: 10pt;
+    font-weight: 300;
+    color: #333;
+    margin: 0;
+  }
+
+  /* ── PLACES LIST ─────────────────────────────────────── */
+  .place {
+    padding: 5mm 0;
+    border-bottom: 0.5pt solid var(--rule);
+  }
+
+  .place:last-child { border-bottom: none; }
+
+  .place__name {
+    font-family: 'Playfair Display', serif;
+    font-size: 11pt;
+    font-weight: 600;
+    color: var(--green);
+    margin-bottom: 1mm;
+  }
+
+  .place__tag {
+    display: inline-block;
+    font-size: 6.5pt;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--sand);
+    margin-bottom: 2mm;
+  }
+
+  .place__body {
+    font-size: 9.5pt;
+    font-weight: 300;
+    color: #555;
+    margin: 0;
+  }
+
+  /* ── RULES LIST ──────────────────────────────────────── */
+  .rule-item {
+    display: flex;
+    gap: 4mm;
+    padding: 5mm 0;
+    border-bottom: 0.5pt solid var(--rule);
+    align-items: flex-start;
+  }
+
+  .rule-item:last-child { border-bottom: none; }
+
+  .rule-dot {
+    width: 4mm;
+    height: 4mm;
+    border-radius: 50%;
+    background: var(--sand);
+    flex-shrink: 0;
+    margin-top: 1.5mm;
+  }
+
+  .rule-item__title {
+    font-size: 10.5pt;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 1mm;
+  }
+
+  .rule-item__body {
+    font-size: 9.5pt;
+    font-weight: 300;
+    color: #555;
+    margin: 0;
+  }
+
+  /* ── CHECKLIST ───────────────────────────────────────── */
+  .checklist {
+    margin: 6mm 0;
+  }
+
+  .checklist-item {
+    display: flex;
+    align-items: center;
+    gap: 4mm;
+    padding: 3.5mm 0;
+    border-bottom: 0.5pt solid var(--rule);
+    font-size: 10pt;
+    font-weight: 300;
+    color: #333;
+  }
+
+  .checklist-item:last-child { border-bottom: none; }
+
+  .check-box {
+    width: 5mm;
+    height: 5mm;
+    border: 1pt solid var(--rule);
+    border-radius: 0.8mm;
+    flex-shrink: 0;
+  }
+
+  /* ── SAFETY GRID ─────────────────────────────────────── */
+  .safety-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4mm;
+    margin-top: 4mm;
+  }
+
+  .safety-card {
+    background: var(--bg);
+    border-radius: 2mm;
+    padding: 5mm;
+    border-top: 2pt solid var(--green);
+  }
+
+  .safety-card__icon {
+    font-size: 14pt;
+    margin-bottom: 2mm;
+    display: block;
+    color: var(--green);
+  }
+
+  .safety-card__title {
+    font-size: 7pt;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 2mm;
+  }
+
+  .safety-card__body {
+    font-size: 9pt;
+    font-weight: 300;
+    color: #555;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  /* ── SECTION BREAK ───────────────────────────────────── */
+  .section-tag {
+    font-family: 'Inter', sans-serif;
+    font-size: 7.5pt;
+    font-weight: 500;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--sand);
+    margin-bottom: 3mm;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 38pt;
+    font-weight: 700;
+    color: var(--green);
+    line-height: 1.05;
+    margin-bottom: 5mm;
+  }
+
+  .section-desc {
+    font-size: 10pt;
+    font-weight: 300;
+    color: var(--text-muted);
+    max-width: 80mm;
+  }
+
+  .section-break-line {
+    width: 20mm;
+    height: 2pt;
+    background: var(--sand);
+    margin-bottom: 6mm;
+  }
+
+  /* ── THANK YOU ───────────────────────────────────────── */
+  .page--thankyou {
+    background: var(--green);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .thankyou-eyebrow {
+    font-size: 7.5pt;
+    font-weight: 500;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--sand);
+    margin-bottom: 4mm;
+  }
+
+  .thankyou-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 40pt;
+    font-weight: 700;
+    color: white;
+    line-height: 1.1;
+    margin-bottom: 6mm;
+  }
+
+  .thankyou-divider {
+    width: 25mm;
+    height: 1px;
+    background: var(--sand);
+    margin: 0 auto 6mm;
+  }
+
+  .thankyou-body {
+    font-size: 11pt;
+    font-weight: 300;
+    color: rgba(255,255,255,0.7);
+    max-width: 100mm;
+    margin: 0 auto 8mm;
+    line-height: 1.7;
+  }
+
+  .thankyou-sig {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 12pt;
+    color: rgba(255,255,255,0.5);
+  }
+
+  /* ── WELCOME ─────────────────────────────────────────── */
+  .welcome-quote {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 16pt;
+    color: var(--green);
+    line-height: 1.4;
+    margin-bottom: 7mm;
+    padding-left: 5mm;
+    border-left: 2.5pt solid var(--sand);
+  }
+
+  .welcome-body p {
+    font-size: 10.5pt;
+    font-weight: 300;
+    line-height: 1.75;
+    margin-bottom: 4mm;
+  }
+
+  .welcome-sig {
+    margin-top: 8mm;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 11pt;
+    color: var(--green-light);
+  }
+
+  /* ── PRINT ───────────────────────────────────────────── */
+  @media print {
+    html, body { margin: 0; padding: 0; }
+    .page { page-break-after: always; margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════
+     COVER
+     ══════════════════════════════════════════════════════ -->
+<div class="page page--cover">
+  <!-- Corner decoration (SVG pine branch motif) -->
+  <svg class="cover-corner cover-corner--tl" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0 200 Q50 100 100 50 Q150 0 200 0" stroke="white" stroke-width="1" fill="none"/>
+    <path d="M0 160 Q40 90 80 50 Q120 10 160 0" stroke="white" stroke-width="1" fill="none"/>
+    <path d="M0 120 Q30 70 60 40 Q90 10 120 0" stroke="white" stroke-width="1" fill="none"/>
+    <!-- Tree silhouettes -->
+    <line x1="30" y1="140" x2="30" y2="200" stroke="white" stroke-width="1.5"/>
+    <polygon points="30,90 15,130 45,130" fill="white" opacity="0.4"/>
+    <polygon points="30,70 12,110 48,110" fill="white" opacity="0.3"/>
+    <polygon points="30,50 10,90 50,90" fill="white" opacity="0.2"/>
+    <line x1="60" y1="160" x2="60" y2="200" stroke="white" stroke-width="1.5"/>
+    <polygon points="60,115 47,150 73,150" fill="white" opacity="0.3"/>
+    <polygon points="60,98 44,135 76,135" fill="white" opacity="0.2"/>
+  </svg>
+  <svg class="cover-corner cover-corner--br" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <line x1="30" y1="140" x2="30" y2="200" stroke="white" stroke-width="1.5"/>
+    <polygon points="30,90 15,130 45,130" fill="white" opacity="0.4"/>
+    <polygon points="30,70 12,110 48,110" fill="white" opacity="0.3"/>
+    <polygon points="30,50 10,90 50,90" fill="white" opacity="0.2"/>
+    <line x1="70" y1="155" x2="70" y2="200" stroke="white" stroke-width="1.5"/>
+    <polygon points="70,110 55,148 85,148" fill="white" opacity="0.35"/>
+    <polygon points="70,92 52,132 88,132" fill="white" opacity="0.25"/>
+  </svg>
+
+  <div class="cover-inner">
+    <!-- Pine tree SVG illustration -->
+    <div class="cover-icon">
+      <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="40" cy="40" r="38" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+        <!-- Trunk -->
+        <rect x="37" y="56" width="6" height="12" fill="rgba(200,169,110,0.6)"/>
+        <!-- Tree layers -->
+        <polygon points="40,12 22,38 58,38" fill="white" opacity="0.25"/>
+        <polygon points="40,20 20,44 60,44" fill="white" opacity="0.30"/>
+        <polygon points="40,30 18,55 62,55" fill="white" opacity="0.35"/>
+        <!-- Cottage window hints -->
+        <rect x="26" y="62" width="28" height="8" rx="1" fill="rgba(255,255,255,0.1)"/>
+        <rect x="32" y="63" width="6" height="6" rx="0.5" fill="rgba(200,169,110,0.4)"/>
+        <rect x="42" y="63" width="6" height="6" rx="0.5" fill="rgba(200,169,110,0.4)"/>
+      </svg>
+    </div>
+
+    <div class="cover-eyebrow">Grand Lake, New Brunswick</div>
+
+    <div class="cover-title">Pine<br>Cottage</div>
+
+    <div class="cover-divider"></div>
+
+    <div class="cover-sub">Guest Book</div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     WELCOME  (p.2)
+     ══════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="page-header__section">The Cottage</span>
+    <span class="page-header__brand">Grand Lake Pine Cottage</span>
+  </div>
+
+  <h1 class="page-title">Welcome.</h1>
+  <p class="page-intro">We're so glad you made it.</p>
+
+  <div class="welcome-quote">
+    "Slow mornings, lake days, good food, and time together — that's what this place is all about."
+  </div>
+
+  <div class="welcome-body">
+    <p>This cottage has been a special place for our family for years. We hope it brings you the same sense of calm and simplicity that we love so much.</p>
+    <p>Make yourself at home. If you need anything at all, don't hesitate to reach out.</p>
+  </div>
+
+  <div class="welcome-sig">— The Owners</div>
+
+  <div class="page-footer">
+    <div class="page-footer__line"></div>
+    <span class="page-footer__num">2</span>
+    <div class="page-footer__line"></div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     QUICK ESSENTIALS  (p.3)
+     ══════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="page-header__section">The Cottage</span>
+    <span class="page-header__brand">Grand Lake Pine Cottage</span>
+  </div>
+
+  <h1 class="page-title">Quick Essentials</h1>
+  <p class="page-intro">Everything you need when you first arrive.</p>
+
+  <div class="essentials-grid">
+    <!-- EDIT:wifi -->
+    <div class="essentials-row">
+      <div class="essentials-label">Wi-Fi Network</div>
+      <div class="essentials-value"><strong>GrandLakeGuest</strong></div>
+    </div>
+    <div class="essentials-row">
+      <div class="essentials-label">Wi-Fi Password</div>
+      <div class="essentials-value"><strong>pinecottage2025</strong></div>
+    </div>
+    <!-- EDIT:times -->
+    <div class="essentials-row">
+      <div class="essentials-label">Check-in</div>
+      <div class="essentials-value">3:00 PM</div>
+    </div>
+    <div class="essentials-row">
+      <div class="essentials-label">Check-out</div>
+      <div class="essentials-value">11:00 AM</div>
+    </div>
+    <div class="essentials-row">
+      <div class="essentials-label">Parking</div>
+      <div class="essentials-value">2 vehicles maximum</div>
+    </div>
+    <!-- EDIT:host -->
+    <div class="essentials-row">
+      <div class="essentials-label">Host</div>
+      <div class="essentials-value">[Your phone number]</div>
+    </div>
+    <div class="essentials-row">
+      <div class="essentials-label">Emergency</div>
+      <div class="essentials-value">911</div>
+    </div>
+  </div>
+
+  <!-- EDIT:septic -->
+  <div class="callout">
+    <p>The cottage uses a septic system. Please flush only toilet paper — nothing else. This keeps everything running smoothly for you and future guests.</p>
+  </div>
+
+  <div class="page-footer">
+    <div class="page-footer__line"></div>
+    <span class="page-footer__num">3</span>
+    <div class="page-footer__line"></div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     SAFETY  (p.4)
+     ══════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="page-header__section">Safety</span>
+    <span class="page-header__brand">Grand Lake Pine Cottage</span>
+  </div>
+
+  <h1 class="page-title">Safety Near<br>the Water</h1>
+  <p class="page-intro">The lake is part of what makes this place special. A little care goes a long way.</p>
+
+  <div class="safety-grid">
+    <div class="safety-card">
+      <span class="safety-card__icon">〜</span>
+      <div class="safety-card__title">Swimming</div>
+      <p class="safety-card__body">Swim at your own risk. The water drops off quickly from the shoreline. Children must be supervised at all times.</p>
+    </div>
+    <div class="safety-card">
+      <span class="safety-card__icon">↓</span>
+      <div class="safety-card__title">Beach Stairs</div>
+      <p class="safety-card__body">Stairs become slippery when wet. Use the handrail and take your time, especially after rain.</p>
+    </div>
+    <div class="safety-card">
+      <span class="safety-card__icon">◎</span>
+      <div class="safety-card__title">Life Jackets</div>
+      <p class="safety-card__body">Life jackets are stored near the entrance bench. Please wear them on the water.</p>
+    </div>
+    <div class="safety-card">
+      <span class="safety-card__icon">✦</span>
+      <div class="safety-card__title">Fire Pit</div>
+      <p class="safety-card__body">Use the designated fire pit only. Never leave fire unattended. Fully extinguish with water before leaving.</p>
+    </div>
+    <div class="safety-card">
+      <span class="safety-card__icon">❄</span>
+      <div class="safety-card__title">Ice &amp; Weather</div>
+      <p class="safety-card__body">Ice conditions change quickly in shoulder seasons. Check conditions and trust your instincts.</p>
+    </div>
+    <!-- EDIT:safety -->
+    <div class="safety-card">
+      <span class="safety-card__icon">☎</span>
+      <div class="safety-card__title">Emergency</div>
+      <p class="safety-card__body">Dial <strong>911</strong> for any emergency. Nearest hospital: [Hospital Name, Distance].</p>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <div class="page-footer__line"></div>
+    <span class="page-footer__num">4</span>
+    <div class="page-footer__line"></div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     SECTION BREAK — AROUND GRAND LAKE  (p.5)
+     ══════════════════════════════════════════════════════ -->
+<div class="page page--section-break">
+  <div class="section-tag">Local Guide</div>
+  <div class="section-break-line"></div>
+  <div class="section-title">Around<br>Grand Lake</div>
+  <p class="section-desc">Our favourite places to eat, explore, and experience — from people who know the area well.</p>
+
+  <div class="page-footer">
+    <div class="page-footer__line"></div>
+    <span class="page-footer__num">5</span>
+    <div class="page-footer__line"></div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     PLACES TO EAT  (p.6)
+     ══════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="page-header__section">Around Grand Lake</span>
+    <span class="page-header__brand">Grand Lake Pine Cottage</span>
+  </div>
+
+  <h1 class="page-title">Places to Eat</h1>
+  <p class="page-intro">A few spots we keep coming back to.</p>
+
+  <!-- EDIT:restaurants — add/remove/reorder <div class="place">…</div> blocks below -->
+  <div class="item-list">
+    <div class="place">
+      <div class="place__name">The Lake House Café</div>
+      <div class="place__tag">Breakfast · Coffee</div>
+      <p class="place__body">Cozy spot with great coffee and all-day breakfast. A local favourite for slow mornings. 123 Lakeview Rd, Grand Lake</p>
+    </div>
+    <div class="place">
+      <div class="place__name">Pine &amp; Plate</div>
+      <div class="place__tag">Farm-to-Table · Dinner</div>
+      <p class="place__body">Farm-to-table dining with a focus on New Brunswick ingredients. Worth the short drive. 456 Woodland Dr</p>
+    </div>
+    <div class="place">
+      <div class="place__name">Dockside Pizza</div>
+      <div class="place__tag">Casual · Pizza · Lake View</div>
+      <p class="place__body">Casual pizzas with a view of the water. Great for a laid-back evening out. 789 Shoreline Dr</p>
+    </div>
+    <div class="place">
+      <div class="place__name">[Add Your Favourite]</div>
+      <div class="place__tag">Your recommendation</div>
+      <p class="place__body">Add a local spot you love here — guests appreciate personal picks far more than anything online.</p>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <div class="page-footer__line"></div>
+    <span class="page-footer__num">6</span>
+    <div class="page-footer__line"></div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     THINGS TO DO  (p.7)
+     ══════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="page-header__section">Around Grand Lake</span>
+    <span class="page-header__brand">Grand Lake Pine Cottage</span>
+  </div>
+
+  <h1 class="page-title">Things to Do</h1>
+  <p class="page-intro">Grand Lake rewards those who slow down.</p>
+
+  <!-- EDIT:activities -->
+  <div class="item-list">
+    <div class="item">
+      <div class="item__label">Hiking</div>
+      <p class="item__body">Beautiful trails for all levels nearby. Try the Pine Ridge Trail for lake views or Eagle Lookout for a longer adventure.</p>
+    </div>
+    <div class="item">
+      <div class="item__label">Boating</div>
+      <p class="item__body">Launch your boat at the public boat ramp on [Road Name], or rent a pontoon in town through [Rental Co. if known].</p>
+    </div>
+    <div class="item">
+      <div class="item__label">Kayak &amp; Canoe</div>
+      <p class="item__body">Kayaks and canoes are available at the cottage — ideal for exploring the quieter bays along the shoreline.</p>
+    </div>
+    <div class="item">
+      <div class="item__label">Fishing</div>
+      <p class="item__body">Grand Lake is excellent for bass, perch, and pickerel year-round. A New Brunswick fishing licence is required — available online at nb.ca.</p>
+    </div>
+    <div class="item">
+      <div class="item__label">Nearby Towns</div>
+      <p class="item__body">Sussex (~20 min) has great shops and the Kings County Fair. Fredericton (~45 min) for a day trip with galleries, markets, and the river walk.</p>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <div class="page-footer__line"></div>
+    <span class="page-footer__num">7</span>
+    <div class="page-footer__line"></div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     GOOD TO KNOW  (p.8)
+     ══════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="page-header__section">The Cottage</span>
+    <span class="page-header__brand">Grand Lake Pine Cottage</span>
+  </div>
+
+  <h1 class="page-title">Good to Know</h1>
+  <p class="page-intro">The small things that make a stay smooth.</p>
+
+  <!-- EDIT:goodtoknow -->
+  <div class="item-list">
+    <div class="item">
+      <div class="item__label">Drinking Water</div>
+      <p class="item__body">Tap water is safe to drink.</p>
+    </div>
+    <div class="item">
+      <div class="item__label">Trash</div>
+      <p class="item__body">Please bag all trash and place it in the bin behind the garage. Pickup is on [Day].</p>
+    </div>
+    <div class="item">
+      <div class="item__label">Recycling</div>
+      <p class="item__body">Recycling bin is beside the trash bin. Rinse containers before placing them in recycling.</p>
+    </div>
+    <div class="item">
+      <div class="item__label">Quiet Hours</div>
+      <p class="item__body">Please be respectful of neighbours. Quiet hours are 10 PM to 8 AM.</p>
+    </div>
+    <div class="item">
+      <div class="item__label">Smoking</div>
+      <p class="item__body">No smoking inside the cottage. Outdoor smoking permitted away from the building — please dispose of butts responsibly.</p>
+    </div>
+    <div class="item">
+      <div class="item__label">Nearest Grocery</div>
+      <p class="item__body">[Store Name] in [Town], approximately [X] minutes away.</p>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <div class="page-footer__line"></div>
+    <span class="page-footer__num">8</span>
+    <div class="page-footer__line"></div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     HOUSE RULES  (p.9)
+     ══════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="page-header__section">The Cottage</span>
+    <span class="page-header__brand">Grand Lake Pine Cottage</span>
+  </div>
+
+  <h1 class="page-title">House Rules</h1>
+  <p class="page-intro">We keep it simple — just be respectful and treat the space as your own.</p>
+
+  <div class="item-list">
+    <div class="rule-item">
+      <div class="rule-dot"></div>
+      <div>
+        <div class="rule-item__title">Be kind and respectful</div>
+        <p class="rule-item__body">Treat the cottage and the surrounding property with care. What you'd want for your own home is what we're asking for here.</p>
+      </div>
+    </div>
+    <div class="rule-item">
+      <div class="rule-dot"></div>
+      <div>
+        <div class="rule-item__title">No parties or events</div>
+        <p class="rule-item__body">This is a quiet cottage for relaxation. The booking capacity is the maximum number of people permitted at any time.</p>
+      </div>
+    </div>
+    <div class="rule-item">
+      <div class="rule-dot"></div>
+      <div>
+        <div class="rule-item__title">Registered guests only</div>
+        <p class="rule-item__body">Only guests listed on the booking are permitted to stay overnight.</p>
+      </div>
+    </div>
+    <!-- EDIT:pets -->
+    <div class="rule-item">
+      <div class="rule-dot"></div>
+      <div>
+        <div class="rule-item__title">Pets</div>
+        <p class="rule-item__body">[Add your pet policy here — e.g. "Well-behaved dogs welcome. Please keep pets off furniture and clean up after them outdoors."]</p>
+      </div>
+    </div>
+    <div class="rule-item">
+      <div class="rule-dot"></div>
+      <div>
+        <div class="rule-item__title">Something broken?</div>
+        <p class="rule-item__body">Accidents happen. Please let us know right away — we won't charge for normal wear and tear, and we want to make things right for you.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <div class="page-footer__line"></div>
+    <span class="page-footer__num">9</span>
+    <div class="page-footer__line"></div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     BEFORE YOU LEAVE  (p.10)
+     ══════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="page-header">
+    <span class="page-header__section">Check-out</span>
+    <span class="page-header__brand">Grand Lake Pine Cottage</span>
+  </div>
+
+  <h1 class="page-title">Before You Leave</h1>
+  <p class="page-intro">Check-out is at 11:00 AM. A few things to take care of before you go.</p>
+
+  <div class="checklist">
+    <div class="checklist-item"><div class="check-box"></div> Wash and put away all dishes</div>
+    <div class="checklist-item"><div class="check-box"></div> Bag all trash and place in the outdoor bin</div>
+    <div class="checklist-item"><div class="check-box"></div> Strip the beds and leave linens on the bedroom floor</div>
+    <div class="checklist-item"><div class="check-box"></div> Leave used towels in the bathtub</div>
+    <div class="checklist-item"><div class="check-box"></div> Turn off all lights, fans, and the AC/heat</div>
+    <div class="checklist-item"><div class="check-box"></div> Close and lock all windows</div>
+    <!-- EDIT:checkout — update the key return instruction below -->
+    <div class="checklist-item"><div class="check-box"></div> Lock all doors and return the key to [lockbox / where to leave it]</div>
+    <div class="checklist-item"><div class="check-box"></div> Let us know if anything needs attention</div>
+  </div>
+
+  <div class="callout">
+    <p>We'd love to hear what you thought of your stay. A review on Airbnb means the world to us and helps other guests discover the cottage.</p>
+  </div>
+
+  <div class="page-footer">
+    <div class="page-footer__line"></div>
+    <span class="page-footer__num">10</span>
+    <div class="page-footer__line"></div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     THANK YOU  (p.11)
+     ══════════════════════════════════════════════════════ -->
+<div class="page page--thankyou">
+  <div class="thankyou-eyebrow">Grand Lake Pine Cottage</div>
+  <div class="thankyou-title">Thank<br>You.</div>
+  <div class="thankyou-divider"></div>
+  <p class="thankyou-body">We hope you had a wonderful stay and made some memories worth keeping. Safe travels wherever you're headed next.</p>
+  <div class="thankyou-sig">— The Owners</div>
+</div>
+
+</body>
+</html>
